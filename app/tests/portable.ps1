@@ -5,6 +5,16 @@ $testData = Join-Path $app ('.smoke\portable-' + [guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Path $testData -Force | Out-Null
 $database = Join-Path $testData 'ponds.sqlite'
 
+# Exercise the tilde in Windows short paths (e.g. RUNNER~1) even on systems
+# where 8.3 aliases are disabled. Only the portable launcher inherits this temp path.
+$extract = New-Item -ItemType Directory -Path (Join-Path $testData 'TEMP~1')
+$start = [System.Diagnostics.ProcessStartInfo]::new($executable)
+$start.UseShellExecute = $false
+$start.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+$start.Environment['TEMP'] = $extract.FullName
+$start.Environment['TMP'] = $extract.FullName
+$start.ArgumentList.Add('--user-data-dir=' + $testData)
+
 function Wait-ForPondSave([System.Diagnostics.Process]$window, [datetime]$deadline) {
     # The database and window exist before the renderer queues its first save.
     # Read committed data only. An absent row is pending, a corrupt row is an error.
@@ -33,7 +43,7 @@ try {
 }
 
 function Test-PortableLaunch {
-    $launcher = Start-Process -FilePath $executable -ArgumentList ('--user-data-dir="' + $testData + '"') -PassThru -WindowStyle Hidden
+    $launcher = [System.Diagnostics.Process]::Start($start)
     $deadline = [DateTime]::UtcNow.AddSeconds(55)
     while ([DateTime]::UtcNow -lt $deadline) {
         if ($launcher.HasExited) { throw "The app closed before showing the pond, code $($launcher.ExitCode)" }

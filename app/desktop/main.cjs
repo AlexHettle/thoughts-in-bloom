@@ -6,8 +6,7 @@ const { openGarden } = require('./storage.cjs')
 
 let main
 let garden
-const entry = join(__dirname, '../dist/index.html')
-const entryUrl = pathToFileURL(entry).href
+const entryUrl = pathToFileURL(join(__dirname, '../dist/index.html')).href
 
 function fromPond(event) {
   return main && event.sender === main.webContents &&
@@ -101,6 +100,8 @@ async function start() {
     })
     if (action === 1) event.preventDefault()
   })
-  await main.loadFile(entry)
+  // Load the exact URL checked by fromPond. loadFile encodes Windows paths
+  // like RUNNER~1 differently from pathToFileURL (tilde vs. %7E).
+  await main.loadURL(entryUrl)
   publishState()
 }
