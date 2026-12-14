@@ -1,0 +1,38 @@
+name: Windows bug report
+description: Report an issue with the pond, whiteboard, installation or local storage.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use fictional ideas. Keep pond exports, databases, personal screenshots and Windows profile paths private.
+        For a security concern, follow .github/SECURITY.md instead of opening a public issue.
+  - type: input
+    id: version
+    attributes:
+      label: App version and Windows version
+      placeholder: 1.0.0 on Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: How are you running the app?
+      options:
+        - Installed app or Windows installer
+        - Portable executable
+        - From source
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include display scaling or reduced motion settings if they affect the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect and what happened?
+    validations:
+      required: true

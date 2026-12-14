@@ -1,0 +1,41 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Test and package on Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: app/.nvmrc
+          architecture: x64
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run unit tests, build the renderer and exercise Electron
+        run: npm test
+      - name: Build and verify both Windows packages
+        run: npm run dist
+      - name: Check the wizard and relaunch the portable app
+        run: npm run test:packages
+      - name: Audit all dependencies including build tools
+        run: npm audit --audit-level=moderate

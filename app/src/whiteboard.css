@@ -1,0 +1,240 @@
+.wb {
+  --wb-hover: color-mix(in srgb, var(--ink) 8%, transparent);
+  --wb-tint: color-mix(in srgb, var(--red) 12%, transparent);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  container: whiteboard / inline-size;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+}
+.wb button {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: background-color .15s ease, color .15s ease;
+}
+.wb button:disabled { opacity: .32; cursor: default; }
+.wb button:enabled:hover { background-color: var(--wb-hover); }
+.wb button:focus-visible, .wb select:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.wb button svg { stroke-width: 1.75; flex-shrink: 0; }
+.wb-toolbar, .wb-footer, .wb-zoom, .wb-ink { display: flex; align-items: center; }
+.wb-toolbar {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  justify-content: center;
+  padding: 7px 9px;
+  gap: 5px;
+}
+.wb-toolbar button { width: 36px; height: 34px; min-width: 28px; }
+.wb-toolbar button[aria-pressed="true"], .wb-toolbar button[aria-pressed="true"]:hover {
+  background: var(--wb-tint);
+  color: var(--red);
+}
+.wb-rule { flex: 0 0 1px; height: 19px; margin-inline: 4px; background: var(--line); }
+
+/* Preserve the ink stored on each item and use lighter pigments on dark paper. */
+[data-phase=night] .wb {
+  --ink-203b37: #f4efdc;
+  --ink-bf412b: #ff927d;
+  --ink-27745d: #73d7b6;
+  --ink-3d558c: #98baf9;
+  --ink-a36a19: #f5c576;
+}
+[data-phase=night] .wb-board {
+  color-scheme: dark;
+  background-image: radial-gradient(circle, #cee9dd33 .85px, transparent 1px);
+  background-color: #101f28;
+}
+[data-phase=night] .wb textarea.wb-copy { background: #101f28b0; caret-color: currentColor; }
+[data-phase=night] .wb textarea.wb-copy::placeholder,
+[data-phase=night] .wb-start small, [data-phase=night] .wb .wb-start svg { color: var(--muted); }
+[data-phase=night] .wb button.wb-start { color: var(--ink); }
+.wb-board {
+  background: #fbf8f0 radial-gradient(circle, #54695238 .85px, transparent 1px);
+  color-scheme: light;
+  position: relative;
+  min-height: 0;
+  overflow: clip;
+  touch-action: none;
+  outline: none;
+  overscroll-behavior: contain;
+}
+.wb-board:focus-visible { box-shadow: inset 0 0 0 2px #35675066; }
+.wb-scene { position: absolute; top: 0; left: 0; transform-origin: 0 0; width: 0; height: 0; }
+.wb-item { position: absolute; max-width: none; max-height: none; }
+.wb-copy {
+  box-sizing: border-box;
+  background: transparent;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: left;
+  tab-size: 4;
+}
+.wb-ruler { position: absolute; left: 0; top: 0; visibility: hidden; height: auto; pointer-events: none; }
+.wb textarea.wb-copy {
+  resize: none;
+  overflow: hidden;
+  user-select: text;
+  touch-action: manipulation;
+  caret-color: #243f38;
+  box-shadow: none;
+  outline: none;
+  background: #fbf8f0b0;
+}
+.wb textarea.wb-copy::placeholder { color: #687970; }
+.wb-board[data-tool="select"] .wb-item { cursor: move; }
+.wb-board[data-tool="text"] { cursor: text; }
+.wb-board[data-tool="hand"] { cursor: grab; }
+.wb-board[data-tool="hand"]:active { cursor: grabbing; }
+.wb-board[data-tool="pen"], .wb-board[data-tool="eraser"] { cursor: crosshair; }
+.wb .wb-stroke { overflow: visible; pointer-events: none; }
+.wb .wb-stroke [data-stroke] { pointer-events: stroke; }
+.wb-board[data-tool="eraser"] .wb-item { pointer-events: none; }
+.wb-selection {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid #317968;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #fbf8f0aa;
+  pointer-events: none;
+}
+.wb-grip {
+  position: absolute;
+  pointer-events: auto;
+  cursor: move;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #28695b;
+  border-radius: 4px;
+  width: 26px;
+  height: 16px;
+  top: -9px;
+  left: calc(50% - 13px);
+}
+.wb-resize {
+  cursor: nwse-resize;
+  position: absolute;
+  pointer-events: auto;
+  width: 24px;
+  height: 24px;
+  right: -12px;
+  bottom: -12px;
+  display: grid;
+  place-items: center;
+}
+.wb-resize::after {
+  content: '';
+  height: 9px;
+  width: 9px;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: #28695b;
+  box-shadow: 0 1px 3px #143f2c55;
+}
+.wb button.wb-start {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 94%;
+  flex-direction: column;
+  gap: 6px;
+  color: #344e44;
+  padding: 16px;
+}
+.wb button.wb-start:hover { background: #33604408; }
+.wb .wb-start svg { stroke-width: 1.25; margin-bottom: 10px; color: #7e9285; }
+.wb-start span { font: 500 23px/1.15 var(--serif); }
+.wb-start small { font-size: 12px; color: #586c63; }
+.wb .wb-notice, .wb-drop {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: max-content;
+  max-width: 90%;
+  transform: translateX(-50%);
+  padding: 9px 13px;
+  border-radius: 8px;
+  background-color: #214c43;
+  color: #fff;
+  font-size: 13px;
+}
+.wb .wb-notice:enabled:hover { background-color: #173931; }
+.wb-drop { pointer-events: none; }
+.wb-board[data-drop="true"] { box-shadow: inset 0 0 0 2px #317968; }
+
+.wb-footer {
+  border-top: 1px solid var(--line);
+  padding: 7px 12px;
+  font-size: 12px;
+  line-height: 1.2;
+  gap: 8px;
+  min-height: 45px;
+  box-sizing: border-box;
+}
+.wb-zoom { margin-right: auto; }
+.wb-footer button { min-width: 28px; height: 29px; border-radius: 5px; }
+.wb-zoom button:nth-child(2) { min-width: 41px; font-variant-numeric: tabular-nums; }
+.wb-ink .wb-color { min-width: 23px; }
+.wb-color span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid #fff5;
+  box-sizing: border-box;
+}
+.wb-color[aria-pressed="true"] span { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+.wb-size { display: flex; align-items: center; position: relative; margin-left: 5px; }
+.wb-size svg { position: absolute; right: 3px; pointer-events: none; }
+.wb-size select {
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  appearance: none;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  width: 49px;
+  height: 27px;
+  padding: 0 14px 0 5px;
+  cursor: pointer;
+}
+.wb-footer .wb-delete { color: var(--red); }
+.wb-help { font-size: 11.5px; line-height: 1.3; color: var(--muted); text-align: right; }
+@container whiteboard (width < 380px) {
+  .wb-toolbar { gap: 2px; }
+  .wb-footer { gap: 4px; padding-inline: 6px; }
+  .wb-footer button { min-width: 26px; }
+  .wb-ink .wb-color { min-width: 22px; }
+}
+@container whiteboard (width < 327px) {
+  .wb-toolbar { padding-inline: 3px; }
+  .wb-footer { flex-wrap: wrap; }
+}

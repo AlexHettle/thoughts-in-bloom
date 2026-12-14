@@ -1,0 +1,110 @@
+{
+  "name": "thoughts-in-bloom",
+  "version": "1.0.0",
+  "productName": "Thoughts in Bloom",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": "24.x"
+  },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "description": "A quiet pond for notes, drawings and images.",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "start": "npm run build && electron .",
+    "test": "npm run test:unit && npm run build && npm run test:desktop",
+    "test:unit": "node --test tests/*.test.cjs",
+    "test:desktop": "node tests/desktop.cjs && node tests/pond.cjs && node tests/bumping.cjs && node tests/animation.cjs",
+    "test:packages": "pwsh.exe -NoProfile -File tests/checksums.ps1 && pwsh.exe -NoProfile -File tests/installer.ps1 && pwsh.exe -NoProfile -File tests/portable.ps1",
+    "test:all": "npm test && npm run dist && npm run test:packages",
+    "dist": "npm run build && node artwork/installer.cjs && electron-builder --win --x64 --publish never",
+    "postdist": "node scripts/finish-build.cjs"
+  },
+  "build": {
+    "appId": "com.thoughtsinbloom.desktop",
+    "productName": "Thoughts in Bloom",
+    "directories": {
+      "output": "release"
+    },
+    "fileOptions": {
+      "files": [
+        "dist/index.html",
+        "dist/pond.png",
+        "dist/seal.svg",
+        "dist/assets/*",
+        "desktop/main.cjs",
+        "desktop/preload.cjs",
+        "desktop/storage.cjs",
+        "desktop/icon.ico"
+      ],
+      "extraFiles": [
+        { "from": "../LICENSE", "to": "LICENSE" },
+        { "from": "../THIRD_PARTY_NOTICES.txt", "to": "THIRD_PARTY_NOTICES.txt" }
+      ]
+    },
+    "toolsets": {
+      "sevenZip": "1.1.0",
+      "nsis": "2.0.4"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "desktop/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Thoughts in Bloom.exe"
+    },
+    "nsis": {
+      "artifactName": "Thoughts in Bloom Installer.exe",
+      "include": "desktop/installer.nsh",
+      "installerSidebar": "release/artwork/sidebar.bmp",
+      "installerHeader": "release/artwork/header.bmp",
+      "installerLanguages": [
+        "en_US"
+      ],
+      "oneClick": false,
+      "differentialPackage": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createStartMenuShortcut": true,
+      "createDesktopShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^45.7.0",
+    "electron-builder": "27.0.0-alpha.17",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.91.0",
+    "playwright-core": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "typescript": "5.9",
+    "vite": "^7.3.8"
+  },
+  "overrides": {
+    "node-gyp": {
+      "tar": "8.1.8"
+    }
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

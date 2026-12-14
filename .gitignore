@@ -1,0 +1,51 @@
+# Local copy for GitHub's browser uploader
+/GitHub Upload/
+
+# Dependencies, renderer output, Windows builds and test profiles
+node_modules/
+dist/
+release/
+.smoke/
+coverage/
+*.exe
+*.exe.blockmap
+*.msi
+*.tsbuildinfo
+*.log
+
+# Local pond data, SQLite sidecars and default backup filenames
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+Thoughts in Bloom*.json
+backup.json
+*.backup.json
+backups/
+*.bak
+*.dmp
+*.tmp
+
+# Local environment and Windows signing credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*service-account*.json
+credentials.json
+
+# Local tools and Explorer metadata
+.idea/
+.vscode/
+.codex/
+Thumbs.db
+Desktop.ini
+.DS_Store
